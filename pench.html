@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Exercise Timer</title>
+    <style>
+:root{--primary-color:#3498db;--secondary-color:#2ecc71;--accent-color:#f39c12;--danger-color:#e74c3c;--background-color:#f5f7fa;--card-color:#fff;--text-color:#333;--border-radius:10px;--shadow:0 4px 6px rgba(0,0,0,0.1);--transition:0.3s all ease}*{box-sizing:border-box}body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;max-width:900px;margin:0 auto;padding:20px;text-align:center;background-color:var(--background-color);color:var(--text-color);line-height:1.6}.container{display:flex;flex-direction:column;align-items:center;gap:24px}.header{width:100%;padding:12px 0;border-radius:var(--border-radius);background:linear-gradient(135deg,var(--primary-color),#2980b9);color:#fff;margin-bottom:10px;box-shadow:var(--shadow)}.header h1{margin:0;font-size:2.2rem}.category-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-bottom:15px;width:100%}.btn{padding:12px 24px;font-size:16px;background-color:var(--primary-color);color:#fff;border:none;border-radius:var(--border-radius);cursor:pointer;transition:var(--transition);box-shadow:var(--shadow);font-weight:600;min-width:120px}.btn:hover{transform:translateY(-2px);box-shadow:0 6px 12px rgba(0,0,0,0.15)}.btn:active{transform:translateY(1px)}.btn--warm-up{background-color:var(--danger-color)}.btn--chest{background-color:#9b59b6}.btn--combined{background-color:#8e44ad}.btn--shoulders{background-color:#e67e22}.btn--arms{background-color:#16a085}.btn--start{background-color:var(--secondary-color)}.btn--pause{background-color:var(--accent-color)}.btn--skip{background-color:#e67e22}.exercise-card{width:100%;background-color:var(--card-color);border-radius:var(--border-radius);box-shadow:var(--shadow);overflow:hidden;transition:var(--transition)}.exercise-header{display:flex;justify-content:space-between;align-items:center;padding:15px 20px;background-color:#f8f9fa;border-bottom:1px solid #e9ecef}.exercise-title{font-size:1.4rem;font-weight:700;margin:0}.category-badge{display:inline-block;padding:4px 12px;background-color:var(--primary-color);color:#fff;border-radius:20px;font-size:0.9rem;margin-right:8px}.exercise-size{display:inline-block;padding:4px 12px;background-color:var(--primary-color);color:#fff;border-radius:20px;font-weight:700;font-size:1rem}.exercise-size--warm-up{background-color:var(--secondary-color)}.exercise-size--light{background-color:var(--accent-color)}.exercise-size--heavy{background-color:var(--danger-color)}.exercise-content{padding:20px;display:flex;flex-direction:column;align-items:center}.set-counter{font-size:1.2rem;font-weight:700;color:#555;margin-bottom:10px}.gif-container{width:320px;height:280px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:8px;box-shadow:0 2px 4px rgba(0,0,0,0.1);background-color:#f8f9fa;margin-bottom:15px}.exercise-gif{width:100%;height:100%;object-fit:contain}.timer-container{width:100%;display:flex;flex-direction:column;align-items:center;gap:10px}.timer{font-size:64px;font-weight:700;color:var(--primary-color);text-shadow:1px 1px 2px rgba(0,0,0,0.1);line-height:1}.timer--rest{color:var(--accent-color)}.progress-container{width:100%;height:16px;background-color:#e9ecef;border-radius:8px;overflow:hidden;cursor:pointer}.progress-bar{height:100%;background:linear-gradient(90deg,var(--secondary-color),var(--primary-color));border-radius:8px;width:0%;transition:0.5s width ease}.controls{display:flex;gap:15px;margin-top:20px;justify-content:center}.welcome-message{padding:40px 20px;text-align:center;color:#666;font-size:1.2rem}.hidden{display:none!important}@media (max-width:600px){.btn{width:100%;min-width:unset}.timer{font-size:48px}.exercise-title{font-size:1.2rem}.gif-container{width:280px;height:240px}.category-buttons{flex-direction:column}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Exercise Timer</h1>
+        </div>
+        <div id="workout-stats" style="margin-top: 12px; font-size: 0.95rem; color: #555;">
+    Progress: 0/0 | Time: 0:00 | Exercises Done: 0
+</div>
+        <div class="category-buttons">
+            <button class="btn btn--warm-up" data-category="warm up">Warm Up</button>
+			<button class="btn btn--shoulders1" data-category="shoulders1">Shoulders1</button>
+            <button class="btn btn--chest" data-category="chest">Chest</button>
+            <button class="btn btn--combined" data-category="combined">Combined</button>
+			<button class="btn btn--shoulders2" data-category="shoulders2">Shoulders2</button>
+            <button class="btn btn--arms" data-category="arms">Arms</button>
+        </div> 
+
+        <div class="exercise-card">
+            <div id="welcome-screen">
+                <div class="welcome-message">
+                    <h2>Welcome to Your Workout</h2>
+                    <p>Select an exercise category above to begin your workout session.</p>
+                </div>
+            </div>
+            
+            <div id="exercise-view" class="hidden">
+                <div class="exercise-header">
+                    <div>
+                        <span class="category-badge" id="category-label">Category</span>
+                        <h2 class="exercise-title" id="exercise-name">Exercise Name</h2>
+                    </div>
+                    <div class="exercise-size" id="exercise-size">Size: 0</div>
+                </div>
+                
+                <div class="exercise-content">
+                    <div class="set-counter hidden" id="set-counter">Set: 1/4</div>
+                    <div class="gif-container">
+                        <img class="exercise-gif" id="exercise-gif" src="" alt="Exercise demonstration">
+                    </div>
+                    
+                    <div class="timer-container">
+                        <div class="timer" id="timer">60</div>
+                        <div class="progress-container" id="progress-container">
+                            <div class="progress-bar" id="progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn--start hidden" id="start-btn">Start</button>
+            <button class="btn btn--pause hidden" id="pause-btn">Pause</button>
+            <button class="btn btn--skip hidden" id="skip-btn">Skip</button>
+        </div>
+		
+<div style="width: 100%; margin-top: 20px;">
+    <div style="margin-bottom: 8px; font-weight: 600;">Overall Progress</div>
+    <div style="height: 18px; background-color: #ddd; border-radius: 10px; overflow: hidden;">
+        <div id="overall-progress" style="height: 100%; width: 0%; background: linear-gradient(90deg, #2ecc71, #3498db); transition: width 0.4s ease;"></div>
+    </div>
+</div>
+    </div>
+
+    <audio id="beep-sound" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" preload="auto"></audio>
+    <audio id="tick-sound" src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" preload="auto"></audio>
+
+    <script>
+class ExerciseTimer {
+    constructor() {
+        this.exercises = this.initializeExercises();
+        this.state = this.initializeState();
+        this.config = this.initializeConfig();
+        this.elements = this.getElements();
+        this.progressTracker = new WorkoutProgressTracker();
+        
+        this.bindEvents();
+        this.updateOverallProgress();
+    }
+
+    initializeExercises() {
+        return {
+            "warm up": [
+                { name: "Standing march", gif: "https://blog.ocoach.app/wp-content/uploads/2023/02/step-2.gif", size: 0 },
+                { name: "Arm circles", gif: "https://cdn.jefit.com/assets/img/exercises/gifs/867.gif", size: 0 },
+                { name: "Standing side stretch", gif: "https://cdn.jefit.com/assets/img/exercises/gifs/798.gif", size: 0 },
+                { name: "Gentle calf raises", gif: "https://cdn.shopify.com/s/files/1/0645/8762/8770/files/Bodyweight_calf_raises_480x480.gif?v=1732191573", size: 0 },
+                { name: "Torso twists", gif: "https://media.post.rvohealth.io/wp-content/uploads/2022/11/Torso-twists-.gif", size: 0 }
+            ],
+            "chest": [
+                { name: "Dumbbell Chest Press", gif: "https://media.tenor.com/mXQJeQyJCi4AAAAM/bench-press-regular-bench-press.gif", size: 7.5 },
+                { name: "Dumbbell Flys", gif: "https://rishavgupta.wordpress.com/wp-content/uploads/2018/02/flatbenchflies.gif", size: 5 },
+                { name: "Incline Dumbbell Press", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2017/04/inclinedumbbellbenchpress-1492108229.gif", size: 5 },
+                { name: "Dumbbell Floor Press", gif: "https://fitnessprogramer.com/wp-content/uploads/2021/02/Dumbbell-Press.gif", size: 5 }
+            ],
+            "combined": [
+                { name: "Dumbbell Push Press", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/dumbbellpushuppress-1457031237.gif", size: 5 },
+                { name: "Dumbbell Chest Flys", gif: "https://cdn.jefit.com/assets/img/exercises/gifs/41.gif", size: 5 },
+                { name: "Dumbbell Shoulder Press", gif: "https://cdn.jefit.com/assets/img/exercises/gifs/884.gif", size: 5 },
+                { name: "Tricep Dips", gif: "https://cdn.shopify.com/s/files/1/0449/8453/3153/files/Bench_Dips.gif", size: 5 },
+                { name: "Dumbbell Front and Lateral Raise Combo", gif: "https://i.makeagif.com/media/5-01-2015/bZfdzu.gif", size: 5 }
+            ],
+            "arms": [
+                { name: "Dumbbell Bicep Curls", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/dumbbellcurl-1457043876.gif", size: 5 },
+                { name: "Hammer Curls", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/hammercurl-1456956209.gif", size: 5 },
+                { name: "Dumbbell Overhead Tricep Extension", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/dumbbelloverheadtricepsextension-1456956005.gif", size: 5 },
+                { name: "Dumbbell Kickbacks", gif: "https://cdn.shopify.com/s/files/1/0250/0362/2496/files/1331.gif", size: 5 },
+                { name: "Dumbbell Shoulder Press", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/dumbbellshoulderpress-1457041578.gif", size: 5 }
+            ],
+            "shoulders1": [
+                { name: "Seated Dumbbell Lateral Raises", gif: "https://i.pinimg.com/originals/3d/05/b5/3d05b59f45c6dae7a053b07d52befafb.gif", size: 7.5 },
+                { name: "Standing Dumbbell Lateral Raises", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/lateralraise-1456955524.gif", size: 7.5 },
+                { name: "Arnold Press", gif: "https://media.tenor.com/ZR-_3Mxq0gYAAAAM/arnold-press.gif", size: 7.5 },
+                { name: "Alternating Dumbbell Front Raise", gif: "https://fitnessprogramer.com/wp-content/uploads/2021/06/Alternating-Dumbbell-Front-Raise.gif", size: 7.5 }
+            ],
+            "shoulders2": [
+                { name: "Bent-Over Dumbbell Reverse Flys", gif: "https://hips.hearstapps.com/hmg-prod/images/workouts/2016/03/dumbbellreversefly-1456949026.gif?resize=640:*", size: 5 },
+                { name: "Seated Rear Delt Raise", gif: "https://musclemagfitness.com/wp-content/uploads/seated-dumbbell-rear-lateral-raise-exercise.gif", size: 7.5 },
+                { name: "Dumbbell Shoulder Press", gif: "https://cdn.jefit.com/assets/img/exercises/gifs/884.gif", size: 5 },
+                { name: "Lean-Away Lateral Raise (One Arm)", gif: "https://fitliferegime.com/wp-content/uploads/2023/09/Leaning-Cable-Lateral-Raise-1.gif", size: 7.5 }
+            ]
+        };
+    }
+
+    initializeState() {
+        return {
+            currentCategory: '',
+            currentExerciseIndex: 0,
+            currentSetIndex: 0,
+            timeLeft: 60,
+            maxSets: 4,
+            isRunning: false,
+            isPaused: false,
+            isResting: false,
+            timerId: null,
+            workoutStartTime: null,
+            totalExercisesCompleted: 0,
+            totalSetsCompleted: 0
+        };
+    }
+
+    initializeConfig() {
+        return {
+            exerciseDuration: 60,
+            restDuration: 60,
+            warmUpSets: 1,
+            regularSets: 4
+        };
+    }
+
+    getElements() {
+        return {
+            welcomeScreen: document.getElementById('welcome-screen'),
+            exerciseView: document.getElementById('exercise-view'),
+            categoryLabel: document.getElementById('category-label'),
+            exerciseName: document.getElementById('exercise-name'),
+            exerciseSize: document.getElementById('exercise-size'),
+            exerciseGif: document.getElementById('exercise-gif'),
+            setCounter: document.getElementById('set-counter'),
+            timer: document.getElementById('timer'),
+            progressBar: document.getElementById('progress-bar'),
+            progressContainer: document.getElementById('progress-container'),
+            startBtn: document.getElementById('start-btn'),
+            pauseBtn: document.getElementById('pause-btn'),
+            skipBtn: document.getElementById('skip-btn'),
+            beepSound: document.getElementById('beep-sound'),
+            tickSound: document.getElementById('tick-sound'),
+            overallProgress: document.getElementById('overall-progress'),
+            workoutStats: document.getElementById('workout-stats'),
+            exerciseProgress: document.getElementById('exercise-progress')
+        };
+    }
+
+    bindEvents() {
+        this.bindCategoryButtons();
+        this.bindControlButtons();
+        this.bindProgressBar();
+    }
+
+    bindCategoryButtons() {
+        document.querySelectorAll('[data-category]').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                this.selectCategory(e.target.dataset.category);
+            });
+        });
+    }
+
+    bindControlButtons() {
+        this.elements.startBtn.addEventListener('click', () => this.startExercise());
+        this.elements.pauseBtn.addEventListener('click', () => this.togglePause());
+        this.elements.skipBtn.addEventListener('click', () => this.skipExercise());
+    }
+
+    bindProgressBar() {
+        this.elements.progressContainer.addEventListener('click', (e) => this.seekTimer(e));
+    }
+
+    selectCategory(category) {
+        // Validate category exists
+        if (!this.exercises[category]) {
+            console.error(`Category "${category}" not found`);
+            return;
+        }
+
+        this.resetState();
+        this.state.currentCategory = category;
+        this.state.maxSets = category === 'warm up' ? this.config.warmUpSets : this.config.regularSets;
+        this.state.workoutStartTime = Date.now();
+
+        this.showExerciseView();
+        this.updateCategoryLabel(category);
+        this.displayCurrentExercise();
+        this.showControls();
+        this.updateOverallProgress();
+    }
+
+    resetState() {
+        this.clearTimer();
+        this.state = {
+            ...this.state,
+            currentExerciseIndex: 0,
+            currentSetIndex: 0,
+            timeLeft: this.config.exerciseDuration,
+            isRunning: false,
+            isPaused: false,
+            isResting: false,
+            totalExercisesCompleted: 0,
+            totalSetsCompleted: 0
+        };
+    }
+
+    showExerciseView() {
+        this.elements.welcomeScreen.classList.add('hidden');
+        this.elements.exerciseView.classList.remove('hidden');
+    }
+
+    hideExerciseView() {
+        this.elements.welcomeScreen.classList.remove('hidden');
+        this.elements.exerciseView.classList.add('hidden');
+    }
+
+    updateCategoryLabel(category) {
+        this.elements.categoryLabel.textContent = this.formatCategoryName(category);
+    }
+
+    formatCategoryName(category) {
+        // Handle shoulders1 and shoulders2 specifically
+        if (category === 'shoulders1') return 'Shoulders (Front/Side)';
+        if (category === 'shoulders2') return 'Shoulders (Rear/Press)';
+        return category.charAt(0).toUpperCase() + category.slice(1).replace(/\d+$/, '');
+    }
+
+    displayCurrentExercise() {
+        const exercises = this.exercises[this.state.currentCategory];
+        
+        // Debug logging
+        console.log('Current category:', this.state.currentCategory);
+        console.log('Available exercises:', exercises);
+        console.log('Current exercise index:', this.state.currentExerciseIndex);
+        
+        if (!exercises || exercises.length === 0) {
+            console.error(`No exercises found for category: ${this.state.currentCategory}`);
+            return;
+        }
+        
+        if (this.state.currentExerciseIndex >= exercises.length) {
+            this.showWorkoutComplete();
+            return;
+        }
+
+        const exercise = exercises[this.state.currentExerciseIndex];
+        console.log('Current exercise:', exercise);
+        
+        this.updateExerciseDisplay(exercise);
+        this.updateExerciseSize(exercise.size);
+        this.updateSetCounter();
+        this.resetTimer();
+        this.updateOverallProgress();
+    }
+
+    updateExerciseDisplay(exercise) {
+        if (!exercise) {
+            console.error('No exercise data provided');
+            return;
+        }
+        
+        this.elements.exerciseName.textContent = exercise.name;
+        this.elements.exerciseGif.src = exercise.gif;
+        this.elements.exerciseGif.alt = exercise.name;
+        
+        // Ensure GIF container is visible
+        const gifContainer = this.elements.exerciseGif.parentElement;
+        if (gifContainer) {
+            gifContainer.style.display = 'flex';
+        }
+        
+        // Ensure exercise size is visible
+        this.elements.exerciseSize.style.display = 'inline-block';
+    }
+
+    updateExerciseSize(size) {
+        this.elements.exerciseSize.textContent = `Size: ${size}`;
+        this.elements.exerciseSize.className = 'exercise-size';
+        
+        const sizeClass = this.getSizeClass(size);
+        if (sizeClass) {
+            this.elements.exerciseSize.classList.add(sizeClass);
+        }
+    }
+
+    getSizeClass(size) {
+        if (size === 0) return 'exercise-size--warm-up';
+        if (size <= 3) return 'exercise-size--light';
+        return 'exercise-size--heavy';
+    }
+
+    updateSetCounter() {
+        if (this.state.currentCategory === 'warm up') {
+            this.elements.setCounter.classList.add('hidden');
+        } else {
+            this.elements.setCounter.classList.remove('hidden');
+            this.elements.setCounter.textContent = `Set: ${this.state.currentSetIndex + 1}/${this.state.maxSets}`;
+        }
+    }
+
+    updateOverallProgress() {
+        const totalExercises = this.getTotalExercises();
+        const currentPosition = this.getCurrentPosition();
+        
+        const percentage = totalExercises > 0 ? (currentPosition / totalExercises) * 100 : 0;
+        
+        if (this.elements.overallProgress) {
+            this.elements.overallProgress.style.width = percentage + '%';
+        }
+
+        this.updateWorkoutStats(currentPosition, totalExercises);
+    }
+
+    getTotalExercises() {
+        if (!this.state.currentCategory) return 0;
+        const exercises = this.exercises[this.state.currentCategory];
+        const exerciseCount = exercises.length;
+        const setsPerExercise = this.state.currentCategory === 'warm up' ? 1 : this.state.maxSets;
+        return exerciseCount * setsPerExercise;
+    }
+
+    getCurrentPosition() {
+        const completedExercises = this.state.currentExerciseIndex;
+        const currentExerciseSets = this.state.currentSetIndex;
+        const setsPerExercise = this.state.currentCategory === 'warm up' ? 1 : this.state.maxSets;
+        
+        return (completedExercises * setsPerExercise) + currentExerciseSets;
+    }
+
+    updateWorkoutStats(current, total) {
+        if (this.elements.workoutStats) {
+            const timeElapsed = this.state.workoutStartTime ? 
+                Math.floor((Date.now() - this.state.workoutStartTime) / 1000) : 0;
+            
+            const minutes = Math.floor(timeElapsed / 60);
+            const seconds = timeElapsed % 60;
+            
+            this.elements.workoutStats.innerHTML = `
+                Progress: ${current}/${total} | 
+                Time: ${minutes}:${seconds.toString().padStart(2, '0')} | 
+                Exercises Done: ${this.state.totalExercisesCompleted}
+            `;
+        }
+    }
+
+    showControls() {
+        this.elements.startBtn.classList.remove('hidden');
+        this.elements.skipBtn.classList.remove('hidden');
+        this.elements.pauseBtn.classList.add('hidden');
+        this.elements.startBtn.textContent = 'Start';
+    }
+
+    hideControls() {
+        ['startBtn', 'pauseBtn', 'skipBtn'].forEach(btn => {
+            this.elements[btn].classList.add('hidden');
+        });
+    }
+
+    startExercise() {
+        if (!this.state.currentCategory) return;
+
+        this.state.isRunning = true;
+        this.state.isPaused = false;
+
+        this.updateControlButtons();
+        this.startTimer();
+    }
+
+    updateControlButtons() {
+        this.elements.startBtn.classList.add('hidden');
+        this.elements.pauseBtn.classList.remove('hidden');
+        this.elements.pauseBtn.textContent = 'Pause';
+    }
+
+    togglePause() {
+        this.state.isPaused = !this.state.isPaused;
+        
+        if (this.state.isPaused) {
+            this.pauseTimer();
+        } else {
+            this.resumeTimer();
+        }
+    }
+
+    pauseTimer() {
+        this.clearTimer();
+        this.elements.pauseBtn.textContent = 'Resume';
+    }
+
+    resumeTimer() {
+        this.startTimer();
+        this.elements.pauseBtn.textContent = 'Pause';
+    }
+
+    startTimer() {
+        this.clearTimer();
+        this.state.timerId = setInterval(() => this.updateTimer(), 1000);
+    }
+
+    clearTimer() {
+        if (this.state.timerId) {
+            clearInterval(this.state.timerId);
+            this.state.timerId = null;
+        }
+    }
+
+    resetTimer() {
+        this.state.timeLeft = this.config.exerciseDuration;
+        this.updateTimerDisplay();
+        this.updateProgressBar();
+    }
+
+    updateTimer() {
+        if (this.state.isPaused) return;
+
+        this.state.timeLeft--;
+        this.updateTimerDisplay();
+        this.updateProgressBar();
+        this.updateOverallProgress();
+
+        this.handleTimerWarnings();
+
+        if (this.state.timeLeft <= 0) {
+            this.handleTimerComplete();
+        }
+    }
+
+    handleTimerWarnings() {
+        if (this.state.timeLeft <= 3 && this.state.timeLeft > 0) {
+            this.playBeepSound();
+        }
+    }
+
+    updateTimerDisplay() {
+        const displayText = this.state.isResting ? `Rest: ${this.state.timeLeft}` : this.state.timeLeft;
+        this.elements.timer.textContent = displayText;
+        this.elements.timer.className = this.state.isResting ? 'timer timer--rest' : 'timer';
+    }
+
+    updateProgressBar() {
+        const duration = this.state.isResting ? this.config.restDuration : this.config.exerciseDuration;
+        const progressPercentage = ((duration - this.state.timeLeft) / duration) * 100;
+        this.elements.progressBar.style.width = progressPercentage + '%';
+    }
+
+    handleTimerComplete() {
+        this.clearTimer();
+
+        if (this.state.isResting) {
+            this.endRest();
+        } else {
+            this.endExercise();
+        }
+    }
+
+    endRest() {
+        this.state.isResting = false;
+        this.resetTimer();
+        this.startTimer();
+    }
+
+    endExercise() {
+        this.state.totalSetsCompleted++;
+        
+        if (this.state.currentCategory === 'warm up') {
+            this.moveToNextExercise();
+        } else {
+            this.handleSetCompletion();
+        }
+    }
+
+    handleSetCompletion() {
+        this.state.currentSetIndex++;
+
+        if (this.state.currentSetIndex < this.state.maxSets) {
+            this.startRest();
+        } else {
+            this.state.currentSetIndex = 0;
+            this.state.totalExercisesCompleted++;
+            this.moveToNextExercise();
+        }
+
+        this.updateSetCounter();
+        this.updateOverallProgress();
+    }
+
+    startRest() {
+        this.state.isResting = true;
+        this.state.timeLeft = this.config.restDuration;
+        this.updateTimerDisplay();
+        this.elements.progressBar.style.width = '0%';
+        this.startTimer();
+    }
+
+    moveToNextExercise() {
+        this.state.currentExerciseIndex++;
+        this.resetTimer();
+
+        if (this.state.currentExerciseIndex < this.exercises[this.state.currentCategory].length) {
+            this.displayCurrentExercise();
+            this.startTimer();
+        } else {
+            this.showWorkoutComplete();
+        }
+    }
+
+    skipExercise() {
+        this.clearTimer();
+        this.advanceExercisePosition();
+        this.resetTimerState();
+        this.displayCurrentExercise();
+        this.handleSkipContinuation();
+    }
+
+    advanceExercisePosition() { 
+        if (this.state.currentCategory === 'warm up') {
+            this.state.currentExerciseIndex++;
+        } else {
+            if (this.state.currentSetIndex < this.state.maxSets - 1) {
+                this.state.currentSetIndex++;
+            } else {
+                this.state.currentExerciseIndex++;
+                this.state.currentSetIndex = 0;
+                this.state.totalExercisesCompleted++;
+            }
+        }
+    }
+
+    resetTimerState() {
+        this.state.isResting = false;
+        this.resetTimer();
+    }
+
+    handleSkipContinuation() {
+        if (this.state.currentExerciseIndex < this.exercises[this.state.currentCategory].length) {
+            if (this.state.isRunning && !this.state.isPaused) {
+                this.startTimer();
+            } else {
+                this.showControls();
+            }
+        }
+    }
+
+    seekTimer(event) {
+        if (!this.state.timerId) return;
+
+        const rect = this.elements.progressContainer.getBoundingClientRect();
+        const offsetX = event.clientX - rect.left;
+        const percent = Math.max(0, Math.min(1, offsetX / rect.width));
+        const duration = this.state.isResting ? this.config.restDuration : this.config.exerciseDuration;
+const newTimeLeft = Math.round(duration * (1 - percent));
+const timeElapsedForThisInterval = duration - newTimeLeft;
+
+// Adjust the workout start time based on the seek delta
+if (this.state.workoutStartTime) {
+    const delta = (this.config.exerciseDuration - this.state.timeLeft) - timeElapsedForThisInterval;
+    this.state.workoutStartTime += delta * 1000; // convert to ms
+}
+
+this.state.timeLeft = newTimeLeft;
+this.updateTimerDisplay();
+this.updateProgressBar();
+this.updateOverallProgress();
+
+    }
+
+    showWorkoutComplete() {
+        this.updateWorkoutCompleteDisplay();
+        this.hideControls();
+        this.progressTracker.recordWorkout(this.state.currentCategory, this.state.totalExercisesCompleted);
+
+        setTimeout(() => {
+            this.hideExerciseView();
+        }, 3000);
+    }
+
+    updateWorkoutCompleteDisplay() {
+        this.elements.exerciseName.textContent = 'Workout Complete!';
+        this.elements.exerciseGif.parentElement.style.display = 'none';
+        this.elements.exerciseSize.style.display = 'none';
+        this.elements.setCounter.classList.add('hidden');
+        this.elements.timer.textContent = 'Done';
+        
+        // Update final progress
+        this.updateOverallProgress();
+    }
+
+    playBeepSound() {
+        this.playSound(this.elements.beepSound);
+    }
+
+    playTickSound() {
+        this.playSound(this.elements.tickSound);
+    }
+
+    playSound(audioElement) {
+        try {
+            audioElement.currentTime = 0;
+            audioElement.play();
+        } catch (error) {
+            console.log(`Could not play sound: ${error.message}`);
+        }
+    }
+}
+
+class WorkoutProgressTracker {
+    constructor() {
+        this.workoutHistory = this.loadWorkoutHistory();
+    }
+
+    loadWorkoutHistory() {
+        // In a real app, this would load from localStorage or a database
+        // For this demo, we'll use an in-memory array
+        return [];
+    }
+
+    recordWorkout(category, exercisesCompleted) {
+        const workout = {
+            date: new Date().toISOString().split('T')[0],
+            category,
+            exercisesCompleted,
+            timestamp: Date.now()
+        };
+        
+        this.workoutHistory.push(workout);
+        // In a real app, you'd save this to localStorage or send to a server
+        console.log('Workout recorded:', workout);
+    }
+
+    getWeeklyProgress() {
+        const oneWeekAgo = Date.now() - (7 * 24 * 60 * 60 * 1000);
+        return this.workoutHistory.filter(workout => workout.timestamp > oneWeekAgo);
+    }
+
+    getTotalWorkouts() {
+        return this.workoutHistory.length;
+    }
+}
+
+// Initialize the timer when the page loads
+document.addEventListener('DOMContentLoaded', () => {
+    new ExerciseTimer();
+});
+
+
+    </script>
+</body>
+</html>
